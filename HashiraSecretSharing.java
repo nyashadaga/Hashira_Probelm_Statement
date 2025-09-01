@@ -34,7 +34,6 @@ public class HashiraSecretSharing {
     }
     
     public static BigInteger processJsonData(JsonNode root) throws IOException {
-        // Parse keys
         int n = root.get("keys").get("n").asInt();
         int k = root.get("keys").get("k").asInt();
         
@@ -44,7 +43,6 @@ public class HashiraSecretSharing {
         System.out.println("Polynomial form: f(x) = a" + (k-1) + "x^" + (k-1) + " + a" + (k-2) + "x^" + (k-2) + " + ... + C");
         System.out.println("Goal: Find the constant term C using Lagrange interpolation\n");
         
-        // Parse and convert roots
         List<Point> points = new ArrayList<>();
         
         Iterator<String> fieldNames = root.fieldNames();
@@ -63,10 +61,8 @@ public class HashiraSecretSharing {
             }
         }
         
-        // Sort points by x-coordinate for consistency
         points.sort(Comparator.comparing(p -> p.x));
         
-        // Take first k points for interpolation
         List<Point> selectedPoints = points.subList(0, k);
         System.out.println("\nUsing points for interpolation:");
         for (Point p : selectedPoints) {
@@ -106,7 +102,6 @@ public class HashiraSecretSharing {
         return result;
     }
     
-    // Lagrange interpolation to find f(0) = C (constant term)
     public static BigInteger lagrangeInterpolationAtZero(List<Point> points) {
         BigInteger constantC = BigInteger.ZERO;
         
@@ -123,8 +118,6 @@ public class HashiraSecretSharing {
             for (int j = 0; j < points.size(); j++) {
                 if (i != j) {
                     Point pj = points.get(j);
-                    // For f(0): numerator *= (0 - x_j) = -x_j
-                    // denominator *= (x_i - x_j)
                     numerator = numerator.multiply(pj.x.negate());
                     denominator = denominator.multiply(pi.x.subtract(pj.x));
                     
@@ -132,11 +125,8 @@ public class HashiraSecretSharing {
                 }
             }
             
-            // Calculate yi * (numerator / denominator)
-            // Since we're working with integers, we need to be careful about division
             BigInteger term = pi.y.multiply(numerator);
             if (!term.remainder(denominator).equals(BigInteger.ZERO)) {
-                // Use rational arithmetic or extended precision if needed
                 System.err.println("Warning: Non-integer division detected. Result may not be exact.");
             }
             term = term.divide(denominator);
